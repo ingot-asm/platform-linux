@@ -16,6 +16,7 @@
 //                                             -errno on failure
 //    0     _sys_munmap(addr, len)
 //    0     _sys_madvise(addr, len, advice)    MADV_RELEASE from os.inc
+//    0     _sys_getcwd(buf, size)             D5: the working directory (C string)
 //
 //  and the thread runtime's (Foundation/Threads, phase T):
 //
@@ -72,6 +73,7 @@ _environ: .quad 0
 .equ SYS_fsync,         74
 .equ SYS_ftruncate,     77
 .equ SYS_unlink,        87
+.equ SYS_getcwd,        79
 .equ SYS_clock_gettime, 228
 .equ SYS_exit_group,    231
 .equ SYS_getrandom,     318
@@ -158,6 +160,17 @@ SYSCALL_FN _sys_pwrite,    SYS_pwrite64
 SYSCALL_FN _sys_fsync,     SYS_fsync
 SYSCALL_FN _sys_ftruncate, SYS_ftruncate
 SYSCALL_FN _sys_unlink,    SYS_unlink
+
+# int _sys_getcwd(buf, size) — D5: the working directory as a C string in
+# buf; 0, or -errno (-ERANGE when it does not fit). The kernel returns the
+# length (> 0) on success.
+FN _sys_getcwd
+    mov eax, SYS_getcwd
+    syscall
+    xor ecx, ecx
+    test rax, rax
+    cmovg rax, rcx
+    ret
 SYSCALL_FN _open3,         SYS_open
 SYSCALL_FN _sys_munmap,    SYS_munmap
 SYSCALL_FN _sys_mprotect,  SYS_mprotect

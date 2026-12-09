@@ -19,6 +19,7 @@
 //    0     _sys_ftruncate(fd, len)
 //    size  _fstat_size(fd)
 //    0     _sys_unlink(path)
+//    0     _sys_getcwd(buf, size)           D5: the working directory (C string)
 //    0     _fcntl_lock(fd, type, start, len)  F_SETLK (never waits), whence
 //                                             SEEK_SET, type F_RDLCK/F_WRLCK/
 //                                             F_UNLCK; busy = -EAGAIN/-EACCES
@@ -66,6 +67,7 @@ SECTION_DATA
 _environ: .quad 0
 
 // <asm-generic/unistd.h>
+.equ SYS_getcwd,        17
 .equ SYS_fcntl,         25
 .equ SYS_unlinkat,      35
 .equ SYS_ftruncate,     46
@@ -197,6 +199,15 @@ FN _open3
     mov x0, #AT_FDCWD
     mov x8, #SYS_openat
     svc #0
+    ret
+
+// int _sys_getcwd(buf, size) — D5: the working directory as a C string in
+// buf; 0, or -errno (-ERANGE when it does not fit)
+FN _sys_getcwd
+    mov x8, #SYS_getcwd
+    svc #0
+    cmp x0, #0
+    csel x0, xzr, x0, gt
     ret
 
 // int _sys_unlink(path) — unlinkat(AT_FDCWD, path, 0)
