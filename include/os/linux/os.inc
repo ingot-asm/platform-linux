@@ -19,6 +19,14 @@
     .section .rodata
 .endm
 
+// Registries (MODULES.md "Extension points"): one data section per registry,
+// filled by any object file; the linker gives its bounds as __start_/__stop_
+// symbols (REG_BOUNDS in arch.inc). Entries are .quad records (registry.inc).
+.macro REGISTRY_SECTION name
+    .section ingot_\name,"aw"
+    .p2align 3
+.endm
+
 // Zero-filled storage; does not change the current section.
 .macro BSS name, size, align
     .pushsection .bss

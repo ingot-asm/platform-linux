@@ -33,6 +33,13 @@
     mov qword ptr [rip + \sym], \reg
 .endm
 
+// REG_BOUNDS rs, re, name — rs = the first entry of registry <name>, re = its
+// end (registry.inc); the linker's __start_/__stop_ symbols (ELF).
+.macro REG_BOUNDS rs, re, name
+    lea \rs, [rip + __start_ingot_\name]
+    lea \re, [rip + __stop_ingot_\name]
+.endm
+
 // Load the address of an inline C string literal.
 .macro LSTR reg, text
     SECTION_CSTRING

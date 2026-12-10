@@ -40,6 +40,23 @@
 .endif
 .endm
 
+// REG_BOUNDS rs, re, name — rs = the first entry of registry <name>, re = its
+// end (registry.inc). Mach-O: ld64's section$start$/section$end$ symbols;
+// ELF: the linker's __start_/__stop_ symbols.
+.macro REG_BOUNDS rs, re, name
+.if OS_DARWIN
+    adrp \rs, "section$start$__DATA$__ig_\name"@PAGE
+    add  \rs, \rs, "section$start$__DATA$__ig_\name"@PAGEOFF
+    adrp \re, "section$end$__DATA$__ig_\name"@PAGE
+    add  \re, \re, "section$end$__DATA$__ig_\name"@PAGEOFF
+.else
+    adrp \rs, __start_ingot_\name
+    add  \rs, \rs, :lo12:__start_ingot_\name
+    adrp \re, __stop_ingot_\name
+    add  \re, \re, :lo12:__stop_ingot_\name
+.endif
+.endm
+
 // Load the address of an inline C string literal.
 .macro LSTR reg, text
     SECTION_CSTRING
