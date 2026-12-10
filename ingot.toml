@@ -1,6 +1,5 @@
-# ingot/platform-linux — draft manifest (P1-0; PACKAGES.md "The manifest"). Read by
-# tools/modules.sh and tools/deps.sh while every package still lives in the
-# framework repository.
+# ingot/platform-linux — the package manifest (the format: ingot-asm/cli README, "The manifest";
+# the design: PACKAGES.md in ingot-asm/framework).
 name         = "ingot/platform-linux"
 version      = "0.1.0"
 description  = "The Linux platform layer: raw system calls, process start, threads (x86-64 and arm64)."
