@@ -1,0 +1,21 @@
+# prefix-exceptions.txt — global symbols without the _platform_ prefix (ingot package:check).
+_start      # the Linux entry point (ingot.mk links with -e _start)
+
+# The libc-shaped platform interface: on Darwin these are libSystem's functions,
+# platform-linux implements the same names with raw system calls.
+_accept
+_access
+_bind
+_clock_gettime_nsec_np
+_close
+_getenv
+_listen
+_localtime_r
+_lseek
+_open
+_read
+_setsockopt
+_signal
+_socket
+_time
+_write
