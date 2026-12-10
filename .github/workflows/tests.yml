@@ -1,0 +1,12 @@
+# .github/workflows/tests.yml in every ingot-asm package. The steps live in
+# ingot-asm/.github (.github/workflows/package.yml), so they change in one place.
+name: Tests
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  package:
+    uses: ingot-asm/.github/.github/workflows/package.yml@main
