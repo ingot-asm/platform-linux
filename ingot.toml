@@ -1,0 +1,19 @@
+# ingot/platform-linux — draft manifest (P1-0; PACKAGES.md "The manifest"). Read by
+# tools/modules.sh and tools/deps.sh while every package still lives in the
+# framework repository.
+name         = "ingot/platform-linux"
+version      = "0.1.0"
+description  = "The Linux platform layer: raw system calls, process start, threads (x86-64 and arm64)."
+license      = "MIT"
+abi          = 1
+targets      = ["linux-x86_64", "linux-arm64"]
+provides     = "ingot/platform"
+capabilities = ["platform"]   # raw system calls
+
+# The program starts here and calls _foundation_kernel_main (ingot/foundation), the
+# kernel's main: the one upward call, allowed by name in tools/deps.sh.
+[require]
+
+[build]
+sources = ["src"]
+headers = ["include"]   # include/arch/<arch>/ too, when present

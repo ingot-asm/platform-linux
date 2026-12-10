@@ -1,5 +1,7 @@
 // ============================================================================
 //  arch.inc — x86-64 (Linux). GNU as, Intel syntax.
+//  Part of the platform interface: every platform package for this CPU ships
+//  this file IDENTICALLY (tools/packages.sh checks). Needs os.inc first.
 //
 //  Calling convention: System V AMD64, extended for multi-value returns.
 //    args      rdi, rsi, rdx, rcx, r8, r9        (same order as x0..x5 on arm64)
@@ -82,23 +84,3 @@ l_str_\@: .asciz "\text"
     ret
 .endm
 
-// ---------------------------------------------------------------------------
-//  Controller helpers
-// ---------------------------------------------------------------------------
-// view_with "key", <reg holding cstr>
-.macro WITH_CSTR key, reg
-    mov rsi, \reg
-    LSTR rdi, "\key"
-    call _view_with_cstr
-.endm
-
-.macro WITH_LIT key, text
-    LSTR rsi, "\text"
-    LSTR rdi, "\key"
-    call _view_with_cstr
-.endm
-
-.macro VIEW name
-    LSTR rdi, "\name"
-    call _view
-.endm

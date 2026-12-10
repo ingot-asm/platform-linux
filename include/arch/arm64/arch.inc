@@ -1,5 +1,7 @@
 // ============================================================================
 //  arch.inc — AArch64 (Apple Silicon, or any arm64 Linux)
+//  Part of the platform interface: every platform package for this CPU ships
+//  this file IDENTICALLY (tools/packages.sh checks). Needs os.inc first.
 //
 //  Calling convention: standard AAPCS64 / Apple arm64 ABI.
 //    x0-x7   arguments / results        x19-x28  callee-saved
@@ -93,23 +95,3 @@ l_str_\@: .asciz "\text"
     ret
 .endm
 
-// ---------------------------------------------------------------------------
-//  Controller helpers
-// ---------------------------------------------------------------------------
-// view_with "key", <reg holding cstr>
-.macro WITH_CSTR key, reg
-    mov x1, \reg
-    LSTR x0, "\key"
-    bl _view_with_cstr
-.endm
-
-.macro WITH_LIT key, text
-    LSTR x1, "\text"
-    LSTR x0, "\key"
-    bl _view_with_cstr
-.endm
-
-.macro VIEW name
-    LSTR x0, "\name"
-    bl _view
-.endm

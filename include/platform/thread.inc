@@ -1,7 +1,11 @@
 // ============================================================================
-//  thread.inc — the per-thread context (phase T). Contract: ENGINE.md,
-//  "Threads". Included by ingot.inc after arch.inc. Pure data + macros:
-//  no instructions outside macros, line-start // comments only.
+//  platform/thread.inc — the thread block: the fixed header of every thread's
+//  context region and the macros that find it (TCTX, TLA, TLDG, TSTG).
+//  Part of the platform interface (PACKAGES.md, "The packages"): every
+//  platform package ships this file IDENTICALLY (tools/packages.sh checks),
+//  because the platform creates the regions and Core lays its per-thread
+//  state (core/thread.inc, TVAR) after TC_V. Needs os.inc and arch.inc first.
+//  Pure data + macros: no instructions outside macros, // comments only.
 //
 //  Every thread (the main thread included, from its first instruction) owns
 //  one context block. TCTX xN loads its address:
@@ -21,7 +25,7 @@
 // ============================================================================
 
 .equ TC_SELF,      0            /* the context's own address */
-.equ TC_SQL,       8            /* owned by the SQL engine (T2): 0 at thread start, allocated lazily, freed at thread exit by _sqlt_exit_hook (HOOK_THREAD_EXIT) */
+.equ TC_SQL,       8            /* owned by the SQL engine (T2): 0 at thread start, allocated lazily, freed at thread exit by _sqlite_t_exit_hook (HOOK_THREAD_EXIT) */
 .equ TC_ID,        16           /* small thread id: main 0, workers 1, 2, ... */
 // --- the thread runtime's own fields (Foundation/Threads, Support/Memory) --
 .equ TC_TID,       24           /* u32 kernel tid (Linux: CLONE_CHILD_CLEARTID word, 0 once exited) */
@@ -30,7 +34,7 @@
 .equ TC_RSIZE,     40           /* bytes mapped */
 .equ TC_PTHREAD,   48           /* Darwin: pthread_t */
 .equ TC_NEXT,      56           /* the pool's list of live workers */
-.equ TC_IDLE_US,   64           /* _now_us when the worker last finished a request */
+.equ TC_IDLE_US,   64           /* _platform_now_us when the worker last finished a request */
 .equ TC_REQS,      72           /* requests served (debug counter) */
 .equ TC_ARENA,     128          /* the request arena: ARN_SIZE (≤ 128) bytes, see mem.inc */
 .equ TC_V,         256          /* per-thread engine state: the T_* offsets below */
@@ -103,23 +107,3 @@
 .endm
 .endif
 
-// ---------------------------------------------------------------------------
-//  The per-thread engine state: what were BSS / __data globals, one copy per
-//  thread, at context + T_<old symbol name>. Zero at thread start. Each
-//  module declares its own in include/<module>/tvars.inc; the build merges
-//  the selected modules' into build/<target>/tvars.inc (tools/modules.sh,
-//  framework.mk): scalars first (TLDG/TSTG reach 32 KiB), then the small
-//  arrays, then the large. The owning files check the sizes against their
-//  own constants.
-// ---------------------------------------------------------------------------
-.set TV_POS, TC_V
-.macro TVAR name, size, align=8
-.set TV_POS, (TV_POS + (\align) - 1) & ~((\align) - 1)
-.equ T\name, TV_POS
-.set TV_POS, TV_POS + (\size)
-.endm
-.include "tvars.inc"
-.equ TC_USED, TV_POS
-.if TC_USED > TC_PAGES
-.error "thread.inc: the per-thread state outgrew TC_PAGES"
-.endif
